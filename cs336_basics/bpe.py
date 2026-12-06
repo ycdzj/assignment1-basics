@@ -45,18 +45,20 @@ def train_bpe(
                 representing that <token1> was merged with <token2>.
                 Merges are ordered by order of creation.
     """
-    PRE_TOKEN_PAT = (
-        r"""'(?:[sdmt]|ll|ve|re)| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+"""
-    )
+    PRE_TOKEN_PAT = r"""'(?:[sdmt]|ll|ve|re)| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+"""
 
     pre_token_counts: dict[bytes, int] = {}
     if len(special_tokens) > 0:
         special_token_pat = "|".join([regex.escape(v) for v in special_tokens])
         with open(input_path, "rb") as f:
-            boundaries = find_chunk_boundaries(f, 1000, special_tokens[0].encode())
+            boundaries = find_chunk_boundaries(
+                f, 1000, special_tokens[0].encode()
+            )
             for start, end in zip(boundaries[:-1], boundaries[1:]):
                 f.seek(start)
-                input_text = f.read(end - start).decode("utf-8", errors="ignore")
+                input_text = f.read(end - start).decode(
+                    "utf-8", errors="ignore"
+                )
                 for split in regex.splititer(special_token_pat, input_text):
                     for pre_token in regex.finditer(PRE_TOKEN_PAT, split):
                         pre_token = pre_token.group().encode()
@@ -70,9 +72,13 @@ def train_bpe(
             pre_token = pre_token.group().encode()
             pre_token_counts[pre_token] = pre_token_counts.get(pre_token, 0) + 1
         del input_text
-    texts = [Text(pre_token, count) for pre_token, count in pre_token_counts.items()]
+    texts = [
+        Text(pre_token, count) for pre_token, count in pre_token_counts.items()
+    ]
     del pre_token_counts
-    vocab = [v.encode() for v in special_tokens] + [bytes([i]) for i in range(256)]
+    vocab = [v.encode() for v in special_tokens] + [
+        bytes([i]) for i in range(256)
+    ]
     merges: list[tuple[bytes, bytes]] = []
     while len(vocab) < vocab_size:
         counts: dict[tuple[bytes, bytes], int] = {}
