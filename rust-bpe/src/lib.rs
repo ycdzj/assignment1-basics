@@ -18,7 +18,6 @@ fn _bpe_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     python = r#"
 def bpe_merge(
     sections: list[tuple[bytes, int]],
-    initial_vocab: list[bytes],
     vocab_size: int,
 ) -> tuple[list[bytes], list[tuple[bytes, bytes]]]: ...
 "#
@@ -26,10 +25,9 @@ def bpe_merge(
 #[pyfunction]
 fn bpe_merge(
     sections: Vec<(Vec<u8>, u64)>,
-    initial_vocab: Vec<Vec<u8>>,
     vocab_size: usize,
 ) -> PyResult<(Vec<Vec<u8>>, Vec<(Vec<u8>, Vec<u8>)>)> {
-    Ok(bpe::bpe_merge(sections, initial_vocab, vocab_size)?)
+    Ok(bpe::merge(sections, vocab_size)?)
 }
 
 define_stub_info_gatherer!(stub_info);

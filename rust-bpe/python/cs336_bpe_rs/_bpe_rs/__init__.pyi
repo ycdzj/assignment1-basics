@@ -5,5 +5,5 @@ __all__ = [
     "bpe_merge",
 ]
 
-def bpe_merge(sections: list[tuple[bytes, int]], initial_vocab: list[bytes], vocab_size: int) -> tuple[list[bytes], list[tuple[bytes, bytes]]]: ...
+def bpe_merge(sections: list[tuple[bytes, int]], vocab_size: int) -> tuple[list[bytes], list[tuple[bytes, bytes]]]: ...
 

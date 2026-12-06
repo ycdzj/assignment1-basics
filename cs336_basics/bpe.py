@@ -65,10 +65,8 @@ def train_bpe(
     ]
     del pre_token_counts
 
-    initial_vocab = [v.encode() for v in special_tokens]
-    initial_vocab += [bytes([i]) for i in range(256)]
-
-    vocab, merges = bpe_merge(sections, initial_vocab, vocab_size)
+    vocab, merges = bpe_merge(sections, vocab_size - len(special_tokens))
+    vocab.extend([v.encode() for v in special_tokens])
     return {idx: token for idx, token in enumerate(vocab)}, merges
 
 
