@@ -1,0 +1,13 @@
+[package]
+name = "cs336-bpe-rs"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "_bpe_rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+anyhow = { version = "1.0.105", features = ["backtrace"] }
+pyo3 = { version = "0.30", features = ["extension-module", "abi3-py312", "anyhow"] }
+pyo3-stub-gen = "0.23.3"

@@ -19,6 +19,8 @@ dependencies = [
     "wandb>=0.25",
     "ty>=0.0.26",
     "ruff>=0.15.8",
+    "sortedcontainers>=2.4.0",
+    "cs336-bpe-rs",
 ]
 
 [build-system]
@@ -28,6 +30,14 @@ build-backend = "uv_build"
 [tool.uv.build-backend]
 module-name = "cs336_basics"
 module-root = ""
+
+[tool.uv.workspace]
+members = [
+    "rust-bpe",
+]
+
+[tool.uv.sources]
+cs336-bpe-rs = { workspace = true, editable = true }
 
 [tool.uv]
 package = true
@@ -48,6 +58,7 @@ line-length = 80
 [dependency-groups]
 dev = [
     "basedpyright>=1.40.2",
+    "maturin>=1.16.0",
 ]
 
 [tool.ruff.lint]

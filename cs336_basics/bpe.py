@@ -1,22 +1,10 @@
 import os
-from dataclasses import dataclass
-from io import BytesIO
-from itertools import pairwise
-from typing import BinaryIO
+from collections.abc import Iterable, Iterator
 
 import regex
+from cs336_bpe_rs import bpe_merge
 
 from cs336_basics.pretokenization_example import find_chunk_boundaries
-
-
-@dataclass
-class Text:
-    tokens: list[bytes]
-    count: int
-
-    def __init__(self, text: bytes, count: int):
-        self.tokens = [bytes([b]) for b in text]
-        self.count = count
 
 
 def train_bpe(
@@ -72,47 +60,38 @@ def train_bpe(
             pre_token = pre_token.group().encode()
             pre_token_counts[pre_token] = pre_token_counts.get(pre_token, 0) + 1
         del input_text
-    texts = [
-        Text(pre_token, count) for pre_token, count in pre_token_counts.items()
+    sections = [
+        (pre_token, count) for pre_token, count in pre_token_counts.items()
     ]
     del pre_token_counts
-    vocab = [v.encode() for v in special_tokens] + [
-        bytes([i]) for i in range(256)
-    ]
-    merges: list[tuple[bytes, bytes]] = []
-    while len(vocab) < vocab_size:
-        counts: dict[tuple[bytes, bytes], int] = {}
-        max_count = 0
-        max_pair = None
-        for text in texts:
-            for pair in pairwise(text.tokens):
-                count = counts.get(pair, 0) + text.count
-                counts[pair] = count
-                if (count, pair) > (max_count, max_pair):
-                    max_count = count
-                    max_pair = pair
-        if max_pair is None:
-            break
-        left, right = max_pair
-        new_token = left + right
-        merges.append((left, right))
-        vocab.append(new_token)
-        for text in texts:
-            tokens = []
-            i = 0
-            while i < len(text.tokens):
-                if i + 1 < len(text.tokens):
-                    if text.tokens[i] == left and text.tokens[i + 1] == right:
-                        tokens.append(new_token)
-                        i += 2
-                        continue
-                tokens.append(text.tokens[i])
-                i += 1
-            text.tokens = tokens
 
+    initial_vocab = [v.encode() for v in special_tokens]
+    initial_vocab += [bytes([i]) for i in range(256)]
+
+    vocab, merges = bpe_merge(sections, initial_vocab, vocab_size)
     return {idx: token for idx, token in enumerate(vocab)}, merges
 
 
 class BPETokenizer:
-    def __init__(self, vocab):
-        pass
+    vocab: dict[int, bytes]
+    merges: list[tuple[bytes, bytes]]
+    special_tokens: list[str]
+
+    def __init__(
+        self,
+        vocab: dict[int, bytes],
+        merges: list[tuple[bytes, bytes]],
+        special_tokens: list[str],
+    ):
+        self.vocab = vocab
+        self.merges = merges
+        self.special_tokens = special_tokens
+
+    def encode(self, text: str) -> list[int]:
+        raise NotImplementedError
+
+    def decode(self, ids: list[int]) -> str:
+        return b"".join([self.vocab[id] for id in ids]).decode(errors="replace")
+
+    def encode_iterable(self, iterable: Iterable[str]) -> Iterator[int]:
+        raise NotImplementedError
