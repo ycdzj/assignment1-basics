@@ -1,8 +1,12 @@
 import os
 from dataclasses import dataclass
+from io import BytesIO
 from itertools import pairwise
+from typing import BinaryIO
 
 import regex
+
+from cs336_basics.pretokenization_example import find_chunk_boundaries
 
 
 @dataclass
@@ -46,15 +50,28 @@ def train_bpe(
     )
 
     pre_token_counts: dict[bytes, int] = {}
-    special_token_pat = "|".join([regex.escape(v) for v in special_tokens])
-    with open(input_path) as f:
-        input_text = f.read()
-    for split in regex.splititer(special_token_pat, input_text):
-        for pre_token in regex.finditer(PRE_TOKEN_PAT, split):
+    if len(special_tokens) > 0:
+        special_token_pat = "|".join([regex.escape(v) for v in special_tokens])
+        with open(input_path, "rb") as f:
+            boundaries = find_chunk_boundaries(f, 1000, special_tokens[0].encode())
+            for start, end in zip(boundaries[:-1], boundaries[1:]):
+                f.seek(start)
+                input_text = f.read(end - start).decode("utf-8", errors="ignore")
+                for split in regex.splititer(special_token_pat, input_text):
+                    for pre_token in regex.finditer(PRE_TOKEN_PAT, split):
+                        pre_token = pre_token.group().encode()
+                        pre_token_counts[pre_token] = (
+                            pre_token_counts.get(pre_token, 0) + 1
+                        )
+    else:
+        with open(input_path) as f:
+            input_text = f.read()
+        for pre_token in regex.finditer(PRE_TOKEN_PAT, input_text):
             pre_token = pre_token.group().encode()
             pre_token_counts[pre_token] = pre_token_counts.get(pre_token, 0) + 1
-
+        del input_text
     texts = [Text(pre_token, count) for pre_token, count in pre_token_counts.items()]
+    del pre_token_counts
     vocab = [v.encode() for v in special_tokens] + [bytes([i]) for i in range(256)]
     merges: list[tuple[bytes, bytes]] = []
     while len(vocab) < vocab_size:
@@ -88,3 +105,8 @@ def train_bpe(
             text.tokens = tokens
 
     return {idx: token for idx, token in enumerate(vocab)}, merges
+
+
+class BPETokenizer:
+    def __init__(self, vocab):
+        pass
