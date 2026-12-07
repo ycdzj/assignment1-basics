@@ -1,3 +1,3 @@
-from ._bpe_rs import bpe_merge
+from ._bpe_rs import BpeTokenizer, bpe_merge
 
-__all__ = ["bpe_merge"]
+__all__ = ["BpeTokenizer", "bpe_merge"]

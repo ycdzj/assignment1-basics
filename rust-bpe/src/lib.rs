@@ -1,4 +1,5 @@
 mod bpe;
+mod tokenizer;
 
 use pyo3::{
     Bound, PyResult, pyfunction, pymodule,
@@ -10,6 +11,7 @@ use pyo3_stub_gen::{define_stub_info_gatherer, derive::gen_stub_pyfunction};
 #[pymodule]
 fn _bpe_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(bpe_merge, m)?)?;
+    m.add_class::<tokenizer::BpeTokenizer>()?;
     Ok(())
 }
 

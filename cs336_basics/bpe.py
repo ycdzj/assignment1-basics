@@ -1,10 +1,13 @@
 import os
 from collections.abc import Iterable, Iterator
+from itertools import pairwise
 
 import regex
 from cs336_bpe_rs import bpe_merge
 
 from cs336_basics.pretokenization_example import find_chunk_boundaries
+
+PRE_TOKEN_PAT = r"""'(?:[sdmt]|ll|ve|re)| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+"""
 
 
 def train_bpe(
@@ -33,8 +36,6 @@ def train_bpe(
                 representing that <token1> was merged with <token2>.
                 Merges are ordered by order of creation.
     """
-    PRE_TOKEN_PAT = r"""'(?:[sdmt]|ll|ve|re)| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+"""
-
     pre_token_counts: dict[bytes, int] = {}
     if len(special_tokens) > 0:
         special_token_pat = "|".join([regex.escape(v) for v in special_tokens])
@@ -71,10 +72,6 @@ def train_bpe(
 
 
 class BPETokenizer:
-    vocab: dict[int, bytes]
-    merges: list[tuple[bytes, bytes]]
-    special_tokens: list[str]
-
     def __init__(
         self,
         vocab: dict[int, bytes],
@@ -82,14 +79,59 @@ class BPETokenizer:
         special_tokens: list[str],
     ):
         self.vocab = vocab
-        self.merges = merges
-        self.special_tokens = special_tokens
+        self.merges = {pair: idx for idx, pair in enumerate(merges)}
+        special_tokens = sorted(set(special_tokens), key=lambda s: (-len(s), s))
+        self.special_token_pat = "|".join(
+            [regex.escape(v) for v in special_tokens]
+        )
+        self.rev_vocab = {v: k for k, v in vocab.items()}
 
     def encode(self, text: str) -> list[int]:
-        raise NotImplementedError
+        idx = 0
+        tokens = []
+        if self.special_token_pat != "":
+            for match in regex.finditer(self.special_token_pat, text):
+                tokens.extend(self.encode_chunk(text[idx : match.start()]))
+                tokens.append(self.rev_vocab[match.group().encode()])
+                idx = match.end()
+        tokens.extend(self.encode_chunk(text[idx:]))
+        return tokens
+
+    def encode_chunk(self, chunk: str) -> list[int]:
+        if len(chunk) == 0:
+            return []
+        results: list[int] = []
+        for pre_token in regex.finditer(PRE_TOKEN_PAT, chunk):
+            pre_token = pre_token.group().encode()
+            tokens = [bytes([b]) for b in pre_token]
+            while True:
+                min_idx = None
+                min_pair = None
+                for pair in pairwise(tokens):
+                    if pair not in self.merges:
+                        continue
+                    idx = self.merges[pair]
+                    if min_idx is None or idx < min_idx:
+                        min_idx = idx
+                        min_pair = pair
+                if min_idx is None:
+                    break
+                next_tokens = []
+                i = 0
+                while i < len(tokens):
+                    if i + 1 < len(tokens):
+                        if (tokens[i], tokens[i + 1]) == min_pair:
+                            next_tokens.append(tokens[i] + tokens[i + 1])
+                            i += 2
+                            continue
+                    next_tokens.append(tokens[i])
+                    i += 1
+                tokens = next_tokens
+            results.extend([self.rev_vocab[token] for token in tokens])
+        return results
+
+    def encode_iterable(self, iterable: Iterable[str]) -> Iterator[int]:
+        return iter(self.encode("".join(iterable)))
 
     def decode(self, ids: list[int]) -> str:
         return b"".join([self.vocab[id] for id in ids]).decode(errors="replace")
-
-    def encode_iterable(self, iterable: Iterable[str]) -> Iterator[int]:
-        raise NotImplementedError
