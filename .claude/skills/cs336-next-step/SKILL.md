@@ -1,6 +1,6 @@
 ---
 name: cs336-next-step
-description: Output a concise next-step plan of about 5 items for work on the CS336 assignment1-basics repo, based on the current state of the code and tests. Each item has a short title and a few indented explanation bullets. Use whenever the user says "next step", "what's next", "continue", "check again", "guide me", "what should I do", or asks how to proceed through the assignment. Inspect the repo and tests first; never implement the assignment, write code, fill TODOs, or give full solutions.
+description: Output a concise next-step plan of about 5 items for work on the CS336 assignment1-basics repo, based on the current state of the code and tests. Each item has a short title and a few indented explanation bullets, with exact file/function locations and interface signatures when applicable. Use whenever the user says "next step", "what's next", "continue", "check again", "guide me", "what should I do", or asks how to proceed through the assignment. Inspect the repo and tests first; never implement the assignment, write code, fill TODOs, or give full solutions.
 ---
 
 # CS336 Next-Step Guide
@@ -15,6 +15,8 @@ Act as a teaching assistant, not a solution generator. The goal is to keep the u
 - Default output is a concise next-step plan of **about 5 numbered items**.
 - Each item starts with a short bold title and has a few indented explanation bullets, typically 2–4.
 - Include interface definitions in the explanation whenever they are relevant.
+- Always give the exact location when telling the user where to add or call something: file and function name.
+- Do not say only "wire the adapter" or "construct the module"; say which file, which function, and where inside it.
 - If the user asks for detail, output more items in the same format. Still no implementation.
 - If the next step is a focused test or command for code that is already implemented, run it automatically and report the exact result.
 - If the code is not implemented yet, do not run the failing test just to show that it fails; guide the implementation instead.
@@ -78,7 +80,7 @@ Produce about 5 numbered items. Each item has the form:
 >    - explanation bullet
 >    - explanation bullet
 
-Use as many bullets as the item needs, typically 2–4. No preamble and no extra summary. The items should form the next concrete plan for the current task.
+Use as many bullets as the item needs, typically 2–4. No preamble and no extra summary. The items should form the next concrete plan for the current task. When an item involves editing or calling something, name the file and function, and include the relevant interface signature.
 
 **Detailed**
 
