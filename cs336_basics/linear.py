@@ -2,6 +2,7 @@ from math import sqrt
 
 import torch
 from einops import einsum
+from jaxtyping import Float
 
 
 class Linear(torch.nn.Module):
@@ -19,5 +20,7 @@ class Linear(torch.nn.Module):
             b=3 * std,
         )
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def forward(
+        self, x: Float[torch.Tensor, "... d_in"]
+    ) -> Float[torch.Tensor, "... d_out"]:
         return einsum(x, self.weight, "... d_in, d_out d_in -> ... d_out")
