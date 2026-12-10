@@ -12,11 +12,9 @@ class RMSNorm(torch.nn.Module):
         self.eps = eps
 
     def forward(
-        self, x: Float[torch.Tensor, "... seq_len d_model"]
-    ) -> Float[torch.Tensor, "... seq_len d_model"]:
-        in_dtype = x.dtype
-        x = x.to(torch.float32)
-        mean_sq = (x * x).mean(dim=-1, keepdim=True)
-        rms = torch.sqrt(mean_sq + self.eps)
-        x = (x * self.weight) / rms
-        return x.to(in_dtype)
+        self, x: Float[torch.Tensor, "... d_model"]
+    ) -> Float[torch.Tensor, "... d_model"]:
+        y = x.to(torch.float32).square().mean(dim=-1, keepdim=True).to(x.dtype)
+        y = torch.sqrt(y + self.eps)
+
+        return (x * self.weight) / y
