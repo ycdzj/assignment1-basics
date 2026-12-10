@@ -1,4 +1,5 @@
 import torch
+from jaxtyping import Float
 
 from cs336_basics.linear import Linear
 
@@ -10,8 +11,10 @@ class SwiGLU(torch.nn.Module):
         self.w2 = Linear(d_ff, d_model, device, dtype)
         self.w3 = Linear(d_model, d_ff, device, dtype)
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def forward(
+        self, x: Float[torch.Tensor, "... d_model"]
+    ) -> Float[torch.Tensor, "... d_model"]:
         a = self.w1(x)
-        b = self.w3(x)
         a = a * torch.sigmoid(a)
+        b = self.w3(x)
         return self.w2(a * b)

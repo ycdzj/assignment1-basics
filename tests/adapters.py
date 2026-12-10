@@ -18,6 +18,7 @@ from cs336_basics.rmsnorm import RMSNorm
 from cs336_basics.rope import RoPE
 from cs336_basics.softmax import softmax
 from cs336_basics.swiglu import SwiGLU
+from cs336_basics.transformer_block import TransformerBlock
 
 
 def run_linear(
@@ -319,7 +320,11 @@ def run_transformer_block(
         Float[Tensor, "batch sequence_length d_model"] Tensor with the output of
         running the Transformer block on the input features while using RoPE.
     """
-    raise NotImplementedError
+    transformer = TransformerBlock(
+        d_model, num_heads, d_ff, max_seq_len, theta, device=in_features.device
+    )
+    transformer.load_state_dict(weights)
+    return transformer(in_features)
 
 
 def run_transformer_lm(

@@ -1,4 +1,5 @@
 import torch
+from jaxtyping import Float
 
 
 class RMSNorm(torch.nn.Module):
@@ -10,7 +11,9 @@ class RMSNorm(torch.nn.Module):
         self.weight = torch.nn.Parameter(w)
         self.eps = eps
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def forward(
+        self, x: Float[torch.Tensor, "... seq_len d_model"]
+    ) -> Float[torch.Tensor, "... seq_len d_model"]:
         in_dtype = x.dtype
         x = x.to(torch.float32)
         mean_sq = (x * x).mean(dim=-1, keepdim=True)
