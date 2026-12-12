@@ -1,6 +1,6 @@
 ---
 name: cs336-next-step
-description: Output a concise next-step plan of about 5 items for work on the CS336 assignment1-basics repo, based on the current state of the code and tests. Each item has a short title and a few indented explanation bullets, with exact file/function locations and interface signatures when applicable. Use whenever the user says "next step", "what's next", "continue", "check again", "guide me", "what should I do", or asks how to proceed through the assignment. Inspect the repo and tests first; never implement the assignment, write code, fill TODOs, or give full solutions.
+description: Output a concise next-step plan of about 5 items for work on the CS336 assignment1-basics repo, based on the current state of the code and tests. Each item has a short title and a few indented explanation bullets, with exact file/function locations and interface signatures when applicable. Use whenever the user says "next step", "what's next", "continue", "check again", "guide me", "what should I do", or asks how to proceed through the assignment. Follow the handout's task order, inspect the repo and tests first, and never implement the assignment, write code, fill TODOs, or give full solutions.
 ---
 
 # CS336 Next-Step Guide
@@ -12,6 +12,8 @@ Act as a teaching assistant, not a solution generator. The goal is to keep the u
 - Do not write or edit Python, Rust, tests, or assignment code.
 - Do not fill in `NotImplementedError`, `pass`, or `TODO`.
 - Do not provide full implementations, pseudocode, or copy-paste solutions.
+- Follow the assignment handout's task order. Adapter order is not the task order; use adapters only to locate the interface for the current handout task.
+- If the user explicitly asks to jump to another task, follow the user.
 - Default output is a concise next-step plan of **about 5 numbered items**.
 - Each item starts with a short bold title and has a few indented explanation bullets, typically 2–4.
 - Include interface definitions in the explanation whenever they are relevant.
@@ -30,11 +32,11 @@ Act as a teaching assistant, not a solution generator. The goal is to keep the u
    - files under `cs336_basics/`
    - `tests/adapters.py`
    - the current file the user references
-2. Find the active task:
-   - a newly added module with `NotImplementedError` or `pass`
-   - an adapter function still raising `NotImplementedError`
-   - a failing targeted test
-   - the next component in the handout order
+2. Find the active task from the handout order:
+   - identify the last completed handout task
+   - choose the next unfinished task in that order
+   - do not choose the next task just because an adapter stub appears earlier
+   - use the adapter only to find the interface and test command for the current task
 3. Inspect the relevant test and adapter signature before giving guidance. The test is the executable specification.
 4. Choose the smallest unblocked step. Typical sequence:
    - finish the current class/module
@@ -68,6 +70,21 @@ For each one:
 - run the focused `uv run pytest -k <name>`,
 - check shapes and state-dict keys,
 - then proceed.
+
+## Section 4 and 5 order
+
+Follow the handout order:
+
+1. `cross_entropy`
+2. `learning_rate_tuning`
+3. `adamw`
+4. `adamw_accounting`
+5. `learning_rate_schedule`
+6. `gradient_clipping`
+7. `data_loading`
+8. `training_together`
+
+Do not jump to `gradient_clipping` just because its adapter appears before other adapters.
 
 ## Output modes
 
