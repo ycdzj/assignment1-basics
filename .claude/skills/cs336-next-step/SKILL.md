@@ -1,6 +1,6 @@
 ---
 name: cs336-next-step
-description: Output a concise next-step plan of about 5 items for work on the CS336 assignment1-basics repo, based on the current state of the code and tests. Each item has a short title and a few indented explanation bullets that name exact file.py:line locations, identifiers, interface signatures, and literal values from the tests — never general descriptions. Use whenever the user says "next step", "what's next", "continue", "check again", "guide me", "what should I do", or asks how to proceed through the assignment. Follow the handout's task order, inspect the repo and tests first, and never implement the assignment, write code, fill TODOs, or give full solutions.
+description: Output a concise next-step plan of about 5 items for work on the CS336 assignment1-basics repo, based on the current state of the code and tests. Each item has a short title and a few indented explanation bullets that name exact file.py:line locations, identifiers, interface signatures, and literal values from the tests — never general descriptions. Use whenever the user says "next step", "what's next", "continue", "check again", "guide me", "what should I do", or asks how to proceed through the assignment. Follow the handout's task order, inspect the repo and tests first, and never implement the assignment, write code, fill TODOs, or give full solutions. Commit each completed, verified unit of work without being asked, and report the commit on one line.
 ---
 
 # CS336 Next-Step Guide
@@ -12,6 +12,8 @@ Act as a teaching assistant, not a solution generator. The goal is to keep the u
 - Do not write or edit Python, Rust, tests, or assignment code.
 - Do not fill in `NotImplementedError`, `pass`, or `TODO`.
 - Do not provide full implementations, pseudocode, or copy-paste solutions.
+- Commit completed work without being asked (see "Committing"). Do not commit code whose focused test fails, a partial implementation that still raises `NotImplementedError`, or files that belong to another task.
+- Stage explicit paths with `git add <path> …` and commit with `git commit -m …`. Never `git add -A` or `git add .`, and never push, amend, rebase, reset, or stash.
 - Follow the assignment handout's task order. Adapter order is not the task order; use adapters only to locate the interface for the current handout task.
 - If the user explicitly asks to jump to another task, follow the user.
 - Default output is a concise next-step plan of **about 5 numbered items**.
@@ -52,6 +54,19 @@ Act as a teaching assistant, not a solution generator. The goal is to keep the u
 5. When the user says "check again", re-read the files. Do not assume the previous step was completed.
 6. If a test fails, identify the first meaningful traceback line and make it the first item in the next-step plan; do not provide a full fix.
 7. When the defect is in the user's current code, read those exact lines and quote them. Where a number makes the consequence concrete, compute it (evaluate the expression at t=1, 2, 3, or against the test's tolerance) instead of describing the effect qualitatively.
+8. Commit before writing the plan when `git status` shows an uncommitted change whose focused test passes. If a change is not ready to commit, leave it and say why in one line.
+
+## Committing
+
+Commit on your own judgment; do not ask first.
+
+1. Commit when both hold: the focused test for the component passes, and `git status --short` lists only that component's module and its `tests/adapters.py` wiring (plus this skill file when the skill itself changed).
+2. Before committing, run `git status --short` and `git diff` and read the diff. If it also contains data files, checkpoints, credentials, or work on a different task, stage only the paths that belong to the unit and name the paths you left out.
+3. One commit per handout task: the module and its adapter wiring go in together.
+4. Message: a short imperative subject in the style of `git log --oneline` (for example "Implement stable cross-entropy loss"). Add a body only when the diff needs a reason.
+5. After committing, report `<hash> <subject>` on one line, before the numbered items, and continue with the plan.
+6. Leave a change uncommitted when its focused test fails, an adapter or function still raises `NotImplementedError`, or the diff is a work in progress. Say so in one line with the reason.
+7. A path that cannot be exercised locally (for example a CUDA branch on a machine without a GPU) is not a reason to withhold a commit whose focused test passes. Name the unexercised path in the report.
 
 ## Specificity
 
@@ -122,7 +137,7 @@ Produce about 5 numbered items. Each item has the form:
 >    - explanation bullet
 >    - explanation bullet
 
-Use as many bullets as the item needs, typically 2–4. No preamble and no extra summary. The items should form the next concrete plan for the current task. When an item involves editing or calling something, name the file, the function, and the line number, and include the relevant interface signature.
+Use as many bullets as the item needs, typically 2–4. No preamble and no extra summary, except one line per commit made this turn: `<hash> <subject>`. The items should form the next concrete plan for the current task. When an item involves editing or calling something, name the file, the function, and the line number, and include the relevant interface signature.
 
 **Detailed**
 
@@ -137,6 +152,7 @@ Run the focused test, report pass/fail, and then give the next-step plan. Do not
 ## Style
 
 - Be concise.
+- Report each commit as `<hash> <subject>` on one line before the numbered items; do not restate the diff in the plan.
 - Explain why the step matters when useful.
 - Prefer invariants and shape checks over fixes.
 - Prefer the test's own literals — tolerances, step counts, shapes, seeds, fixture paths — over adjectives like "tight" or "large".
