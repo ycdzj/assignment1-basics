@@ -1,6 +1,6 @@
 ---
 name: cs336-next-step
-description: Output a concise next-step plan of about 5 items for the current unfinished task only in the CS336 assignment1-basics repo, based on the current state of the code and tests. Each item has a short title and a few indented explanation bullets that name exact file.py:line locations, identifiers, interface signatures with the type of every parameter, and literal values from the tests — never general descriptions, and never a recap of code the user just wrote. Use whenever the user says "next step", "what's next", "continue", "check again", "guide me", "what should I do", or asks how to proceed through the assignment. Follow the handout's task order, inspect the repo and tests first, and never implement the assignment, write code, fill TODOs, or give full solutions. Commit each completed, verified unit of work without being asked, and report the commit on one line.
+description: Output a concise next-step plan of about 5 items for the current unfinished task only in the CS336 assignment1-basics repo, based on the current state of the code and tests. Each item has a short bold title and a few indented explanation bullets whose first bullet is an imperative naming the file, function and line to change, and whose remaining bullets name exact file.py:line locations, interface signatures with the type of every parameter, and literal values from the tests — never general descriptions, and never a recap of code the user just wrote. Draft the plan to a temp file, review it against a checklist, and fix it before sending. Use whenever the user says "next step", "what's next", "continue", "check again", "guide me", "what should I do", or asks how to proceed through the assignment. Follow the handout's task order, inspect the repo and tests first, and never implement the assignment, write code, fill TODOs, or give full solutions. Commit each completed, verified unit of work without being asked, and report the commit on one line.
 ---
 
 # CS336 Next-Step Guide
@@ -16,10 +16,11 @@ Act as a teaching assistant, not a solution generator. The goal is to keep the u
 - Stage explicit paths with `git add <path> …` and commit with `git commit -m …`. Never `git add -A` or `git add .`, and never push, amend, rebase, reset, or stash.
 - Follow the assignment handout's task order. Adapter order is not the task order; use adapters only to locate the interface for the current handout task.
 - If the user explicitly asks to jump to another task, follow the user.
-- Default output is a concise next-step plan of **about 5 numbered items**.
+- Default output is a concise next-step plan of **about 5 numbered items**, sent only after the review loop in "Draft, review, then send".
 - Cover only the current unfinished task: the next unfinished task in handout order. Every item is a step inside that one task. Do not list, preview or summarize later tasks.
 - Each item starts with a short bold title and has a few indented explanation bullets, typically 2–4.
 - Every bullet is either an action for the step or a fact needed to carry it out: a definition from the handout, a literal or tolerance from the test, the `file.py:line` to edit, the exact command, or the error a wrong approach raises. Cut any other bullet.
+- The first bullet of every item is an imperative that names the file, the function, and the line being changed or called. Later bullets may be evidence. An item whose bullets are all facts — even when the title carries the verb — is malformed: the title is a label, not an instruction.
 - Do not recap code the user just wrote. Restating a signature as it currently stands, saying where a stub stops, or noting that a function is unfinished is not guidance; the user can see it. Quoting a line is still required when that line is the defect.
 - Include interface definitions in the explanation whenever they are relevant, and always with types: every parameter's type and the return type, copied from the annotations in the source or the adapter. If the source leaves a parameter or the return unannotated, say so and give the type the test or docstring implies. A signature without types is incomplete.
 - Always give the exact location when telling the user where to add or call something: file and function name. Name a location for an edit or a call, not to describe what a file already contains.
@@ -58,6 +59,42 @@ Act as a teaching assistant, not a solution generator. The goal is to keep the u
 6. If a test fails, identify the first meaningful traceback line and make it the first item in the next-step plan; do not provide a full fix.
 7. When the defect is in the user's current code, read those exact lines and quote them. Where a number makes the consequence concrete, compute it (evaluate the expression at t=1, 2, 3, or against the test's tolerance) instead of describing the effect qualitatively.
 8. Commit before writing the plan when `git status` shows an uncommitted change whose focused test passes. If a change is not ready to commit, leave it and say why in one line.
+9. Draft the plan, review it, and only then send it (see "Draft, review, then send"). The first draft is never the reply.
+
+## Draft, review, then send
+
+The plan reaches the user only after it has passed review. Write it to a scratch file first, then attack it.
+
+1. **Save the draft to a temp file**
+   - Path: `/tmp/opencode/cs336-next-steps.md`; create the directory if needed. This file is scratch: never `git add` it, never commit it.
+   - Content is the full numbered plan in the shape of "Output modes", including the `<hash> <subject>` line if a commit was made this turn.
+   - Write it with the file tools, not only in the conversation, so the review reads the same text the user will receive.
+
+2. **Review the draft against the checklist**
+   - Re-read the temp file as text instead of from memory.
+   - Re-open every `path:line` the draft cites and confirm the line still says what the draft claims. A citation that drifted is a defect, even if the sentence reads well.
+   - Run the checklist below item by item.
+
+3. **Fix every major problem in the temp file**
+   - Rewrite the offending bullet or item in the temp file; do not patch it only in the reply, or the next review loop re-reads the old text.
+
+4. **Repeat 2–3 until no major problem remains**
+   - Major: an item whose first bullet is not an imperative naming file, function and line; a cited line that no longer matches; an edit aimed at `tests/test_*.py`, `tests/conftest.py` or a snapshot instead of `tests/adapters.py`; a signature missing a parameter type or the return type; an item from a different handout task; an implementation, pseudocode or replacement code line; a command that would not run as written.
+   - Minor: wording, item order, one redundant bullet. Fix when cheap; do not loop over it.
+
+5. **Output the reviewed file unchanged**
+   - Send the temp file's contents as the reply; the only permitted difference is markdown formatting.
+
+Checklist:
+
+- Every item's first bullet is an imperative naming `path/file.py:line` and the function.
+- The only edit targets named are `cs336_basics/*` and, for wiring, `tests/adapters.py`; any `tests/test_*.py:NN` reference is introduced as verification ("asserts", "requires", "fails at"), never as a place to edit.
+- Every interface is quoted with all parameter types and the return type.
+- No bullet recaps the user's code, restates a stub, or describes what a file already contains.
+- All items sit inside the current unfinished task; no later task is previewed or summarized.
+- Every literal — tolerance, shape, seed, iteration count, error text — matches the test as re-read in step 2.
+- The focused test command is exact and runnable from the repo root.
+- Nothing implements the assignment, fills a stub, or quotes the replacement line of code.
 
 ## Committing
 
@@ -142,7 +179,7 @@ Produce about 5 numbered items, all of them steps within the current unfinished 
 >    - explanation bullet
 >    - explanation bullet
 
-Use as many bullets as the item needs, typically 2–4. Each bullet is an action or a fact the action needs; no bullet only restates the current file. No preamble and no extra summary, except one line per commit made this turn: `<hash> <subject>`. The items should form the next concrete plan for the current task and nothing beyond it. When an item involves editing or calling something, name the file, the function, and the line number, and include the relevant interface signature with every parameter's type and the return type.
+Use as many bullets as the item needs, typically 2–4, and let the first bullet be the imperative that names `path/file.py:line`, the function, and the change or call; the remaining bullets carry the evidence it needs. No bullet only restates the current file. No preamble and no extra summary, except one line per commit made this turn: `<hash> <subject>`. The items should form the next concrete plan for the current task and nothing beyond it. When an item involves editing or calling something, name the file, the function, and the line number, and include the relevant interface signature with every parameter's type and the return type. Run "Draft, review, then send" before this output reaches the user.
 
 **Detailed**
 
