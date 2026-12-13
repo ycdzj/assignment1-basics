@@ -1,6 +1,6 @@
 ---
 name: cs336-next-step
-description: Output a concise next-step plan of about 5 items for the current unfinished task only in the CS336 assignment1-basics repo, based on the current state of the code and tests. Each item has a short title and a few indented explanation bullets that name exact file.py:line locations, identifiers, interface signatures with the type of every parameter, and literal values from the tests — never general descriptions. Use whenever the user says "next step", "what's next", "continue", "check again", "guide me", "what should I do", or asks how to proceed through the assignment. Follow the handout's task order, inspect the repo and tests first, and never implement the assignment, write code, fill TODOs, or give full solutions. Commit each completed, verified unit of work without being asked, and report the commit on one line.
+description: Output a concise next-step plan of about 5 items for the current unfinished task only in the CS336 assignment1-basics repo, based on the current state of the code and tests. Each item has a short title and a few indented explanation bullets that name exact file.py:line locations, identifiers, interface signatures with the type of every parameter, and literal values from the tests — never general descriptions, and never a recap of code the user just wrote. Use whenever the user says "next step", "what's next", "continue", "check again", "guide me", "what should I do", or asks how to proceed through the assignment. Follow the handout's task order, inspect the repo and tests first, and never implement the assignment, write code, fill TODOs, or give full solutions. Commit each completed, verified unit of work without being asked, and report the commit on one line.
 ---
 
 # CS336 Next-Step Guide
@@ -19,8 +19,10 @@ Act as a teaching assistant, not a solution generator. The goal is to keep the u
 - Default output is a concise next-step plan of **about 5 numbered items**.
 - Cover only the current unfinished task: the next unfinished task in handout order. Every item is a step inside that one task. Do not list, preview or summarize later tasks.
 - Each item starts with a short bold title and has a few indented explanation bullets, typically 2–4.
+- Every bullet is either an action for the step or a fact needed to carry it out: a definition from the handout, a literal or tolerance from the test, the `file.py:line` to edit, the exact command, or the error a wrong approach raises. Cut any other bullet.
+- Do not recap code the user just wrote. Restating a signature as it currently stands, saying where a stub stops, or noting that a function is unfinished is not guidance; the user can see it. Quoting a line is still required when that line is the defect.
 - Include interface definitions in the explanation whenever they are relevant, and always with types: every parameter's type and the return type, copied from the annotations in the source or the adapter. If the source leaves a parameter or the return unannotated, say so and give the type the test or docstring implies. A signature without types is incomplete.
-- Always give the exact location when telling the user where to add or call something: file and function name.
+- Always give the exact location when telling the user where to add or call something: file and function name. Name a location for an edit or a call, not to describe what a file already contains.
 - Do not say only "wire the adapter" or "construct the module"; say which file, which function, and where inside it.
 - Be specific, never general. Every bullet names something concrete: a `path/file.py:line`, an identifier, a literal value or tolerance taken from the test, an exact command, or an exact error message. A bullet that could be pasted into a different repository's plan is too general — rewrite it.
 - When pointing at a defect, quote the offending line verbatim and state the observable consequence: the exception text it raises, or the numeric effect at a concrete step (for example "at t=2 with β1=0.9 this is 1.9× too large"), not just the category of the mistake.
@@ -71,7 +73,7 @@ Commit on your own judgment; do not ask first.
 
 ## Specificity
 
-Vague guidance costs the student a round trip, because they have to guess what you meant. Before sending, scan the plan for filler — "properly", "correctly", "appropriate", "the rest of", "as needed", "handle", "make sure it matches" — and replace each with the concrete thing: the line, the name, the value, the command.
+Vague guidance costs the student a round trip, because they have to guess what you meant. Before sending, scan the plan for filler — "properly", "correctly", "appropriate", "the rest of", "as needed", "handle", "make sure it matches" — and replace each with the concrete thing: the line, the name, the value, the command. Recaps of the user's own code are filler too.
 
 | Too general | Specific |
 | --- | --- |
@@ -79,6 +81,7 @@ Vague guidance costs the student a round trip, because they have to guess what y
 | "Fix the bias correction." | "`optimizer.py:40` divides by the constant `1 - beta1`; at t=2 with β1=0.9 that is 0.10 where the count-dependent term is 0.19, so the step is 1.9× too large and 10× too large as t grows." |
 | "Wire the adapter." | "`tests/adapters.py:538` `get_adamw_cls()` still raises `NotImplementedError` at line 542; return the class itself, not an instance." |
 | "`run_get_batch` takes the dataset, batch size, context length and device." | "`tests/adapters.py:465-469` `run_get_batch(dataset: npt.NDArray, batch_size: int, context_length: int, device: str) -> tuple[torch.Tensor, torch.Tensor]`." |
+| "The body at `:73-75` loops over `parameters` and skips `p.grad is None`, and the file ends there." | "‖g‖₂ is the square root of the sum of each gradient's squared norm (handout §4.5); compute it from the gradients kept in the first pass." |
 | "Run the test." | "`uv run pytest tests/test_optimizer.py -k adamw` — 1000 seeded steps, compared with `torch.optim.AdamW` at atol=1e-4, then `tests/_snapshots/test_adamw.npz`." |
 
 Every bullet should survive one question: *could this sentence appear in a plan for a different repo?* If yes, it is not specific enough.
@@ -139,7 +142,7 @@ Produce about 5 numbered items, all of them steps within the current unfinished 
 >    - explanation bullet
 >    - explanation bullet
 
-Use as many bullets as the item needs, typically 2–4. No preamble and no extra summary, except one line per commit made this turn: `<hash> <subject>`. The items should form the next concrete plan for the current task and nothing beyond it. When an item involves editing or calling something, name the file, the function, and the line number, and include the relevant interface signature with every parameter's type and the return type.
+Use as many bullets as the item needs, typically 2–4. Each bullet is an action or a fact the action needs; no bullet only restates the current file. No preamble and no extra summary, except one line per commit made this turn: `<hash> <subject>`. The items should form the next concrete plan for the current task and nothing beyond it. When an item involves editing or calling something, name the file, the function, and the line number, and include the relevant interface signature with every parameter's type and the return type.
 
 **Detailed**
 
