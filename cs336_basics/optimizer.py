@@ -34,8 +34,8 @@ class AdamW(torch.optim.Optimizer):
                 if p not in self.state:
                     self.state[p] = {
                         "t": 0,
-                        "m": torch.zeros(*p.shape),
-                        "v": torch.zeros(*p.shape),
+                        "m": torch.zeros(*p.shape, device=p.device),
+                        "v": torch.zeros(*p.shape, device=p.device),
                     }
                 with torch.no_grad():
                     t = self.state[p]["t"]
