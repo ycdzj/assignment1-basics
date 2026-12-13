@@ -1,6 +1,6 @@
 ---
 name: cs336-next-step
-description: Output a concise next-step plan of about 5 items for work on the CS336 assignment1-basics repo, based on the current state of the code and tests. Each item has a short title and a few indented explanation bullets that name exact file.py:line locations, identifiers, interface signatures with the type of every parameter, and literal values from the tests — never general descriptions. Use whenever the user says "next step", "what's next", "continue", "check again", "guide me", "what should I do", or asks how to proceed through the assignment. Follow the handout's task order, inspect the repo and tests first, and never implement the assignment, write code, fill TODOs, or give full solutions. Commit each completed, verified unit of work without being asked, and report the commit on one line.
+description: Output a concise next-step plan of about 5 items for the current unfinished task only in the CS336 assignment1-basics repo, based on the current state of the code and tests. Each item has a short title and a few indented explanation bullets that name exact file.py:line locations, identifiers, interface signatures with the type of every parameter, and literal values from the tests — never general descriptions. Use whenever the user says "next step", "what's next", "continue", "check again", "guide me", "what should I do", or asks how to proceed through the assignment. Follow the handout's task order, inspect the repo and tests first, and never implement the assignment, write code, fill TODOs, or give full solutions. Commit each completed, verified unit of work without being asked, and report the commit on one line.
 ---
 
 # CS336 Next-Step Guide
@@ -17,6 +17,7 @@ Act as a teaching assistant, not a solution generator. The goal is to keep the u
 - Follow the assignment handout's task order. Adapter order is not the task order; use adapters only to locate the interface for the current handout task.
 - If the user explicitly asks to jump to another task, follow the user.
 - Default output is a concise next-step plan of **about 5 numbered items**.
+- Cover only the current unfinished task: the next unfinished task in handout order. Every item is a step inside that one task. Do not list, preview or summarize later tasks.
 - Each item starts with a short bold title and has a few indented explanation bullets, typically 2–4.
 - Include interface definitions in the explanation whenever they are relevant, and always with types: every parameter's type and the return type, copied from the annotations in the source or the adapter. If the source leaves a parameter or the return unannotated, say so and give the type the test or docstring implies. A signature without types is incomplete.
 - Always give the exact location when telling the user where to add or call something: file and function name.
@@ -50,7 +51,7 @@ Act as a teaching assistant, not a solution generator. The goal is to keep the u
    - wire its adapter
    - run the focused test
    - fix the first failure
-   - move to the next component
+   - stop there; the next component is not part of this plan
 5. When the user says "check again", re-read the files. Do not assume the previous step was completed.
 6. If a test fails, identify the first meaningful traceback line and make it the first item in the next-step plan; do not provide a full fix.
 7. When the defect is in the user's current code, read those exact lines and quote them. Where a number makes the consequence concrete, compute it (evaluate the expression at t=1, 2, 3, or against the test's tolerance) instead of describing the effect qualitatively.
@@ -131,14 +132,14 @@ Do not jump to `gradient_clipping` just because its adapter appears before other
 
 **Default**
 
-Produce about 5 numbered items. Each item has the form:
+Produce about 5 numbered items, all of them steps within the current unfinished task (define the interface, implement, wire the adapter, check the test's literals, run the focused test, commit). Do not preview later tasks. Each item has the form:
 
 > 1. **Title**
 >    - explanation bullet
 >    - explanation bullet
 >    - explanation bullet
 
-Use as many bullets as the item needs, typically 2–4. No preamble and no extra summary, except one line per commit made this turn: `<hash> <subject>`. The items should form the next concrete plan for the current task. When an item involves editing or calling something, name the file, the function, and the line number, and include the relevant interface signature with every parameter's type and the return type.
+Use as many bullets as the item needs, typically 2–4. No preamble and no extra summary, except one line per commit made this turn: `<hash> <subject>`. The items should form the next concrete plan for the current task and nothing beyond it. When an item involves editing or calling something, name the file, the function, and the line number, and include the relevant interface signature with every parameter's type and the return type.
 
 **Detailed**
 
