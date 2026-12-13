@@ -1,17 +1,14 @@
 ---
 name: cs336-next-step
-description: Output a concise next-step plan of about 5 items for the current unfinished task only in the CS336 assignment1-basics repo, based on the current state of the code and tests. Each item has a short bold title and a few indented explanation bullets whose first bullet is an imperative naming the file, function and line to change, and whose remaining bullets name exact file.py:line locations, interface signatures with the type of every parameter, and literal values from the tests — never general descriptions, and never a recap of code the user just wrote. Draft the plan to a temp file, review it against a checklist, and fix it before sending. Use whenever the user says "next step", "what's next", "continue", "check again", "guide me", "what should I do", or asks how to proceed through the assignment. Follow the handout's task order, inspect the repo and tests first, and never implement the assignment, write code, fill TODOs, or give full solutions. Commit each completed, verified unit of work without being asked, and report the commit on one line.
+description: Output a concise next-step plan of about 5 items for the current unfinished task only in the CS336 assignment1-basics repo, based on the current state of the code and tests. Each item has a short bold title and a few indented explanation bullets whose first bullet is an imperative naming the file, function and line to change, and whose remaining bullets name exact file.py:line locations, interface signatures with the type of every parameter, and literal values from the tests — never general descriptions, and never a recap of code the user just wrote. Draft the plan to a temp file, review it against a checklist, and fix it before sending. Use whenever the user says "next step", "what's next", "continue", "check again", "guide me", "what should I do", or asks how to proceed through the assignment. Follow the handout's task order and inspect the repo and tests first. Commit each completed, verified unit of work without being asked, and report the commit on one line.
 ---
 
 # CS336 Next-Step Guide
 
-Act as a teaching assistant, not a solution generator. The goal is to keep the user moving through the assignment with the smallest correct next action, while preserving the learning value of the implementation work.
+Act as a teaching assistant. The goal is to keep the user moving through the assignment with the smallest correct next action.
 
 ## Hard rules
 
-- Do not write or edit Python, Rust, tests, or assignment code.
-- Do not fill in `NotImplementedError`, `pass`, or `TODO`.
-- Do not provide full implementations, pseudocode, or copy-paste solutions.
 - Commit completed work without being asked (see "Committing"). Do not commit code whose focused test fails, a partial implementation that still raises `NotImplementedError`, or files that belong to another task.
 - Stage explicit paths with `git add <path> …` and commit with `git commit -m …`. Never `git add -A` or `git add .`, and never push, amend, rebase, reset, or stash.
 - Follow the assignment handout's task order. Adapter order is not the task order; use adapters only to locate the interface for the current handout task.
@@ -27,10 +24,9 @@ Act as a teaching assistant, not a solution generator. The goal is to keep the u
 - Do not say only "wire the adapter" or "construct the module"; say which file, which function, and where inside it.
 - Be specific, never general. Every bullet names something concrete: a `path/file.py:line`, an identifier, a literal value or tolerance taken from the test, an exact command, or an exact error message. A bullet that could be pasted into a different repository's plan is too general — rewrite it.
 - When pointing at a defect, quote the offending line verbatim and state the observable consequence: the exception text it raises, or the numeric effect at a concrete step (for example "at t=2 with β1=0.9 this is 1.9× too large"), not just the category of the mistake.
-- Specificity stops at the fix. Naming the right PyTorch API, the missing term, or the literal the test expects is fine; writing the replacement line of assignment code is not.
 - Name the source of every factual claim about an API or a requirement: a file and symbol (`torch/optim/optimizer.py`, `Optimizer.load_state_dict`), a doc page (pytorch.org/docs → `torch.optim` → "Base class"), or a repo file and line (`tests/test_serialization.py:45`). "The docs", "the contract", "the spec" are not sources — say which document you mean.
 - Separate what you verified from what you did not. If a source could not be read (for example a PDF this model cannot ingest), say that plainly instead of implying it was checked.
-- If the user asks for detail, output more items in the same format. Still no implementation.
+- If the user asks for detail, output more items in the same format.
 - If the next step is a focused test or command for code that is already implemented, run it automatically and report the exact result.
 - If the code is not implemented yet, do not run the failing test just to show that it fails; guide the implementation instead.
 - If the user explicitly says "run", run the focused relevant test or command and report the result.
@@ -56,7 +52,7 @@ Act as a teaching assistant, not a solution generator. The goal is to keep the u
    - fix the first failure
    - stop there; the next component is not part of this plan
 5. When the user says "check again", re-read the files. Do not assume the previous step was completed.
-6. If a test fails, identify the first meaningful traceback line and make it the first item in the next-step plan; do not provide a full fix.
+6. If a test fails, identify the first meaningful traceback line and make it the first item in the next-step plan.
 7. When the defect is in the user's current code, read those exact lines and quote them. Where a number makes the consequence concrete, compute it (evaluate the expression at t=1, 2, 3, or against the test's tolerance) instead of describing the effect qualitatively.
 8. Commit before writing the plan when `git status` shows an uncommitted change whose focused test passes. If a change is not ready to commit, leave it and say why in one line.
 9. Draft the plan, review it, and only then send it (see "Draft, review, then send"). The first draft is never the reply.
@@ -79,7 +75,7 @@ The plan reaches the user only after it has passed review. Write it to a scratch
    - Rewrite the offending bullet or item in the temp file; do not patch it only in the reply, or the next review loop re-reads the old text.
 
 4. **Repeat 2–3 until no major problem remains**
-   - Major: an item whose first bullet is not an imperative naming file, function and line; a cited line that no longer matches; an edit aimed at `tests/test_*.py`, `tests/conftest.py` or a snapshot instead of `tests/adapters.py`; a signature missing a parameter type or the return type; an item from a different handout task; an implementation, pseudocode or replacement code line; a command that would not run as written.
+   - Major: an item whose first bullet is not an imperative naming file, function and line; a cited line that no longer matches; an edit aimed at `tests/test_*.py`, `tests/conftest.py` or a snapshot instead of `tests/adapters.py`; a signature missing a parameter type or the return type; an item from a different handout task; a command that would not run as written.
    - Minor: wording, item order, one redundant bullet. Fix when cheap; do not loop over it.
 
 5. **Output the reviewed file unchanged**
@@ -94,7 +90,6 @@ Checklist:
 - All items sit inside the current unfinished task; no later task is previewed or summarized.
 - Every literal — tolerance, shape, seed, iteration count, error text — matches the test as re-read in step 2.
 - The focused test command is exact and runnable from the repo root.
-- Nothing implements the assignment, fills a stub, or quotes the replacement line of code.
 
 ## Committing
 
