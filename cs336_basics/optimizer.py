@@ -61,7 +61,7 @@ def cosine_lr(
 ) -> float:
     if it < warmup_it:
         return it / warmup_it * max_lr
-    if it <= cosine_it:
+    if it < cosine_it:
         p = (it - warmup_it) / (cosine_it - warmup_it)
         return min_lr + 0.5 * (1 + math.cos(p * math.pi)) * (max_lr - min_lr)
     return min_lr
