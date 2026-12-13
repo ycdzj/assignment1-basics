@@ -1,6 +1,6 @@
 ---
 name: cs336-next-step
-description: Output a concise next-step plan of about 5 items for work on the CS336 assignment1-basics repo, based on the current state of the code and tests. Each item has a short title and a few indented explanation bullets that name exact file.py:line locations, identifiers, interface signatures, and literal values from the tests — never general descriptions. Use whenever the user says "next step", "what's next", "continue", "check again", "guide me", "what should I do", or asks how to proceed through the assignment. Follow the handout's task order, inspect the repo and tests first, and never implement the assignment, write code, fill TODOs, or give full solutions. Commit each completed, verified unit of work without being asked, and report the commit on one line.
+description: Output a concise next-step plan of about 5 items for work on the CS336 assignment1-basics repo, based on the current state of the code and tests. Each item has a short title and a few indented explanation bullets that name exact file.py:line locations, identifiers, interface signatures with the type of every parameter, and literal values from the tests — never general descriptions. Use whenever the user says "next step", "what's next", "continue", "check again", "guide me", "what should I do", or asks how to proceed through the assignment. Follow the handout's task order, inspect the repo and tests first, and never implement the assignment, write code, fill TODOs, or give full solutions. Commit each completed, verified unit of work without being asked, and report the commit on one line.
 ---
 
 # CS336 Next-Step Guide
@@ -18,7 +18,7 @@ Act as a teaching assistant, not a solution generator. The goal is to keep the u
 - If the user explicitly asks to jump to another task, follow the user.
 - Default output is a concise next-step plan of **about 5 numbered items**.
 - Each item starts with a short bold title and has a few indented explanation bullets, typically 2–4.
-- Include interface definitions in the explanation whenever they are relevant.
+- Include interface definitions in the explanation whenever they are relevant, and always with types: every parameter's type and the return type, copied from the annotations in the source or the adapter. If the source leaves a parameter or the return unannotated, say so and give the type the test or docstring implies. A signature without types is incomplete.
 - Always give the exact location when telling the user where to add or call something: file and function name.
 - Do not say only "wire the adapter" or "construct the module"; say which file, which function, and where inside it.
 - Be specific, never general. Every bullet names something concrete: a `path/file.py:line`, an identifier, a literal value or tolerance taken from the test, an exact command, or an exact error message. A bullet that could be pasted into a different repository's plan is too general — rewrite it.
@@ -44,7 +44,7 @@ Act as a teaching assistant, not a solution generator. The goal is to keep the u
    - choose the next unfinished task in that order
    - do not choose the next task just because an adapter stub appears earlier
    - use the adapter only to find the interface and test command for the current task
-3. Inspect the relevant test and adapter signature before giving guidance. The test is the executable specification.
+3. Inspect the relevant test and adapter signature, including the parameter and return annotations, before giving guidance. The test is the executable specification.
 4. Choose the smallest unblocked step. Typical sequence:
    - finish the current class/module
    - wire its adapter
@@ -77,6 +77,7 @@ Vague guidance costs the student a round trip, because they have to guess what y
 | "Mirror the parameter's dtype and device for the moments." | "`optimizer.py:34` calls `torch.zeros(*p.shape)`, which is float32 on CPU whatever `p` is; with a CUDA parameter, line 43 raises a device mismatch." |
 | "Fix the bias correction." | "`optimizer.py:40` divides by the constant `1 - beta1`; at t=2 with β1=0.9 that is 0.10 where the count-dependent term is 0.19, so the step is 1.9× too large and 10× too large as t grows." |
 | "Wire the adapter." | "`tests/adapters.py:538` `get_adamw_cls()` still raises `NotImplementedError` at line 542; return the class itself, not an instance." |
+| "`run_get_batch` takes the dataset, batch size, context length and device." | "`tests/adapters.py:465-469` `run_get_batch(dataset: npt.NDArray, batch_size: int, context_length: int, device: str) -> tuple[torch.Tensor, torch.Tensor]`." |
 | "Run the test." | "`uv run pytest tests/test_optimizer.py -k adamw` — 1000 seeded steps, compared with `torch.optim.AdamW` at atol=1e-4, then `tests/_snapshots/test_adamw.npz`." |
 
 Every bullet should survive one question: *could this sentence appear in a plan for a different repo?* If yes, it is not specific enough.
@@ -137,7 +138,7 @@ Produce about 5 numbered items. Each item has the form:
 >    - explanation bullet
 >    - explanation bullet
 
-Use as many bullets as the item needs, typically 2–4. No preamble and no extra summary, except one line per commit made this turn: `<hash> <subject>`. The items should form the next concrete plan for the current task. When an item involves editing or calling something, name the file, the function, and the line number, and include the relevant interface signature.
+Use as many bullets as the item needs, typically 2–4. No preamble and no extra summary, except one line per commit made this turn: `<hash> <subject>`. The items should form the next concrete plan for the current task. When an item involves editing or calling something, name the file, the function, and the line number, and include the relevant interface signature with every parameter's type and the return type.
 
 **Detailed**
 
