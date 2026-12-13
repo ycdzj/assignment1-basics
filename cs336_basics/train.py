@@ -43,15 +43,11 @@ def parse_args() -> argparse.Namespace:
 
 
 @torch.no_grad()
-def evaluate(
-    model: TransformerLM, data: np.ndarray, args: argparse.Namespace
-) -> float:
+def evaluate(model: TransformerLM, data: np.ndarray, args: argparse.Namespace) -> float:
     model.eval()
     total = 0
     for _ in range(args.eval_batches):
-        x, y = get_batch(
-            data, args.batch_size, args.context_length, args.device
-        )
+        x, y = get_batch(data, args.batch_size, args.context_length, args.device)
         total += cross_entropy(model(x), y).item()
     model.train()
     return total / args.eval_batches
@@ -60,6 +56,7 @@ def evaluate(
 def main():
     args = parse_args()
     torch.manual_seed(args.seed)
+    torch.set_float32_matmul_precision("high")
 
     train = np.load(args.train_path, mmap_mode="r")
     valid = np.load(args.valid_path, mmap_mode="r")
@@ -84,9 +81,7 @@ def main():
 
     start = time.time()
     for it in range(args.max_iters):
-        x, y = get_batch(
-            train, args.batch_size, args.context_length, args.device
-        )
+        x, y = get_batch(train, args.batch_size, args.context_length, args.device)
         loss = cross_entropy(model(x), y)
         optimizer.zero_grad()
         loss.backward()
@@ -105,8 +100,7 @@ def main():
             lr = optimizer.param_groups[0]["lr"]
             elapsed = time.time() - start
             print(
-                f"it {it} loss {loss.item():.4f} lr {lr:.3e} "
-                f"elapsed {elapsed:.1f}s"
+                f"it {it} loss {loss.item():.4f} lr {lr:.3e} " f"elapsed {elapsed:.1f}s"
             )
 
         if args.eval_interval and it % args.eval_interval == 0:
