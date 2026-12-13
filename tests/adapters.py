@@ -11,6 +11,7 @@ from torch import Tensor
 
 from cs336_basics.attention import scaled_dot_product_attention
 from cs336_basics.bpe import BPETokenizer, train_bpe
+from cs336_basics.data import get_batch
 from cs336_basics.embedding import Embedding
 from cs336_basics.linear import Linear
 from cs336_basics.loss import cross_entropy
@@ -102,9 +103,7 @@ def run_swiglu(
     # swiglu.w1.weight.data = w1_weight
     # swiglu.w2.weight.data = w2_weight
     # swiglu.w3.weight.data = w3_weight
-    swiglu = SwiGLU(
-        d_model, d_ff, device=w1_weight.device, dtype=w1_weight.dtype
-    )
+    swiglu = SwiGLU(d_model, d_ff, device=w1_weight.device, dtype=w1_weight.dtype)
     swiglu.load_state_dict(
         {"w1.weight": w1_weight, "w2.weight": w2_weight, "w3.weight": w3_weight}
     )
@@ -482,12 +481,10 @@ def run_get_batch(
         is the sampled input sequences, and the second tuple item is the corresponding
         language modeling labels.
     """
-    raise NotImplementedError
+    return get_batch(dataset, batch_size, context_length, device)
 
 
-def run_softmax(
-    in_features: Float[Tensor, " ..."], dim: int
-) -> Float[Tensor, " ..."]:
+def run_softmax(in_features: Float[Tensor, " ..."], dim: int) -> Float[Tensor, " ..."]:
     """
     Given a tensor of inputs, return the output of softmaxing the given `dim`
     of the input.
