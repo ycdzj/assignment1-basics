@@ -1,3 +1,5 @@
+import math
+
 import torch
 
 
@@ -51,3 +53,14 @@ class AdamW(torch.optim.Optimizer):
 
                     self.state[p] = {"t": t, "m": m, "v": v}
         return loss
+
+
+def cosine_lr(
+    it: int, max_lr: float, min_lr: float, warmup_it: int, cosine_it: int
+) -> float:
+    if it < warmup_it:
+        return it / warmup_it * max_lr
+    if it <= cosine_it:
+        p = (it - warmup_it) / (cosine_it - warmup_it)
+        return min_lr + 0.5 * (1 + math.cos(p * math.pi)) * (max_lr - min_lr)
+    return min_lr
