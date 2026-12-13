@@ -15,7 +15,7 @@ from cs336_basics.embedding import Embedding
 from cs336_basics.linear import Linear
 from cs336_basics.loss import cross_entropy
 from cs336_basics.multihead_attention import MultiHeadSelfAttention
-from cs336_basics.optimizer import AdamW, cosine_lr
+from cs336_basics.optimizer import AdamW, clip_gradients, cosine_lr
 from cs336_basics.rmsnorm import RMSNorm
 from cs336_basics.rope import RoPE
 from cs336_basics.softmax import softmax
@@ -533,7 +533,7 @@ def run_gradient_clipping(
 
     The gradients of the parameters (parameter.grad) should be modified in-place.
     """
-    raise NotImplementedError
+    clip_gradients(parameters, max_l2_norm)
 
 
 def get_adamw_cls() -> Any:

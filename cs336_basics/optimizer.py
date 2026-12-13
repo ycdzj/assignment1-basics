@@ -1,4 +1,5 @@
 import math
+from collections.abc import Iterable
 
 import torch
 
@@ -64,3 +65,17 @@ def cosine_lr(
         p = (it - warmup_it) / (cosine_it - warmup_it)
         return min_lr + 0.5 * (1 + math.cos(p * math.pi)) * (max_lr - min_lr)
     return min_lr
+
+
+def clip_gradients(
+    parameters: Iterable[torch.nn.Parameter], max_l2_norm: float
+):
+    grads = []
+    for p in parameters:
+        if p.grad is None:
+            continue
+        grads.append(p.grad)
+    norm = torch.nn.utils.get_total_norm(grads, norm_type=2)
+    if norm > max_l2_norm:
+        for grad in grads:
+            grad *= max_l2_norm / norm
