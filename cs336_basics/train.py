@@ -35,6 +35,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--device", type=str, default="cpu")
     parser.add_argument("--checkpoint-path", type=str, default=None)
     parser.add_argument("--checkpoint-interval", type=int, default=0)
+    parser.add_argument("--save-path", type=str, default=None)
     parser.add_argument("--eval-interval", type=int, default=0)
     parser.add_argument("--eval-batches", type=int, default=1)
     parser.add_argument("--log-interval", type=int, default=1)
@@ -112,6 +113,9 @@ def main():
             and (it + 1) % args.checkpoint_interval == 0
         ):
             save_checkpoint(model, optimizer, it + 1, out=args.checkpoint_path)
+
+    if args.save_path:
+        save_checkpoint(model, optimizer, args.max_iters, out=args.save_path)
 
 
 if __name__ == "__main__":
